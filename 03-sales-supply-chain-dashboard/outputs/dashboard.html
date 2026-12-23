@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DataCo Supply Chain KPI Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    h1 { margin: 0 0 6px 0; font-size: 24px; }
+    .subtitle { color: #475569; margin-bottom: 24px; font-size: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .kpi-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; color: #1e293b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+    canvas { max-height: 300px; }
+  </style>
+</head>
+<body>
+  <h1>DataCo Supply Chain Executive Dashboard</h1>
+  <div class="subtitle">180,519 Order Items | Kaggle DataCo Smart Supply Chain Dataset</div>
+  <div class="kpis">
+    <div class="card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">$36,784,735</div></div>
+    <div class="card"><div class="kpi-label">Total Profit</div><div class="kpi-value">$3,966,903</div></div>
+    <div class="card"><div class="kpi-label">Profit Margin</div><div class="kpi-value">10.8%</div></div>
+    <div class="card"><div class="kpi-label">On-Time Delivery</div><div class="kpi-value">45.2%</div></div>
+    <div class="card"><div class="kpi-label">Avg Delivery Days</div><div class="kpi-value">3.5d</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Monthly Revenue &amp; Profit</h3><canvas id="monthlyChart"></canvas></div>
+    <div class="card"><h3>Revenue by Market</h3><canvas id="regionChart"></canvas></div>
+    <div class="card"><h3>On-Time Delivery % by Shipping Mode</h3><canvas id="modeChart"></canvas></div>
+  </div>
+  <script>
+    const monthly = [{"order_month": "2015-01", "sales": 1051590.080197363, "profit": 111660.740131745}, {"order_month": "2015-02", "sales": 927009.898168041, "profit": 99140.660195881}, {"order_month": "2015-03", "sales": 1051253.690334273, "profit": 113778.210191127}, {"order_month": "2015-04", "sales": 1014463.279822583, "profit": 108083.679956629}, {"order_month": "2015-05", "sales": 1050478.44015248, "profit": 112147.900143277}, {"order_month": "2015-06", "sales": 1024006.169832033, "profit": 110147.160313142}, {"order_month": "2015-07", "sales": 1038081.190095872, "profit": 115624.059878668}, {"order_month": "2015-08", "sales": 1029494.690638762, "profit": 117979.770301531}, {"order_month": "2015-09", "sales": 1018338.599974533, "profit": 113467.940118142}, {"order_month": "2015-10", "sales": 1049154.27043329, "profit": 101757.87003983899}, {"order_month": "2015-11", "sales": 1029120.240618734, "profit": 104427.360119529}, {"order_month": "2015-12", "sales": 1057840.880614801, "profit": 110641.549880989}, {"order_month": "2016-01", "sales": 1046308.250500212, "profit": 106780.950228697}, {"order_month": "2016-02", "sales": 968542.849025412, "profit": 86809.490641663}, {"order_month": "2016-03", "sales": 1025853.120817973, "profit": 101259.99024981}, {"order_month": "2016-04", "sales": 1001211.579778363, "profit": 114976.619906938}, {"order_month": "2016-05", "sales": 1029400.200723323, "profit": 110716.120111335}, {"order_month": "2016-06", "sales": 1003059.550005001, "profit": 104196.070108119}, {"order_month": "2016-07", "sales": 1045715.620862, "profit": 119941.720183092}, {"order_month": "2016-08", "sales": 1048200.251113612, "profit": 110729.540117032}, {"order_month": "2016-09", "sales": 1002397.039938014, "profit": 123384.709977059}, {"order_month": "2016-10", "sales": 1048130.550406502, "profit": 116781.970048187}, {"order_month": "2016-11", "sales": 1047590.141074611, "profit": 109539.199962309}, {"order_month": "2016-12", "sales": 1037408.170125002, "profit": 105002.68993700799}, {"order_month": "2017-01", "sales": 1029698.020147722, "profit": 114843.850276999}, {"order_month": "2017-02", "sales": 992534.898790352, "profit": 115111.070097214}, {"order_month": "2017-03", "sales": 1048004.781065341, "profit": 118688.90021145}, {"order_month": "2017-04", "sales": 1038321.620870051, "profit": 115961.06019266699}, {"order_month": "2017-05", "sales": 1105485.32189609, "profit": 115014.64001427}, {"order_month": "2017-06", "sales": 1032086.4903108199, "profit": 110399.290304686}, {"order_month": "2017-07", "sales": 1104373.36097925, "profit": 113026.700038081}, {"order_month": "2017-08", "sales": 1109337.17125681, "profit": 131501.160211149}, {"order_month": "2017-09", "sales": 1143775.10762319, "profit": 122462.390152852}, {"order_month": "2017-10", "sales": 1073994.1690205599, "profit": 113447.169882532}, {"order_month": "2017-11", "sales": 626914.38366701, "profit": 67791.250204682}, {"order_month": "2017-12", "sales": 503910.81734302, "profit": 65837.629744941}, {"order_month": "2018-01", "sales": 331650.11515684, "profit": 33841.889977086}];
+    const regions = [{"region": "Africa", "sales": 2294452.925203156, "profit": 252071.180072451}, {"region": "Europe", "sales": 10872396.79565504, "profit": 1169442.960997907}, {"region": "LATAM", "sales": 10277612.840942344, "profit": 1123321.611491542}, {"region": "Pacific Asia", "sales": 8273743.740617017, "profit": 857753.441107099}, {"region": "USCA", "sales": 5066528.710962289, "profit": 564313.780381358}];
+    const modes = [{"ship_mode": "First Class", "on_time": 4.7}, {"ship_mode": "Same Day", "on_time": 54.3}, {"ship_mode": "Second Class", "on_time": 23.4}, {"ship_mode": "Standard Class", "on_time": 61.9}];
+
+    new Chart(document.getElementById('monthlyChart'), {
+      type: 'line',
+      data: {
+        labels: monthly.map(d => d.order_month),
+        datasets: [
+          { label: 'Revenue ($)', data: monthly.map(d => d.sales), borderColor: '#2563eb', tension: 0.3 },
+          { label: 'Profit ($)', data: monthly.map(d => d.profit), borderColor: '#16a34a', tension: 0.3 }
+        ]
+      }
+    });
+
+    new Chart(document.getElementById('regionChart'), {
+      type: 'bar',
+      data: {
+        labels: regions.map(d => d.region),
+        datasets: [{ label: 'Revenue ($)', data: regions.map(d => d.sales), backgroundColor: '#3b82f6' }]
+      }
+    });
+
+    new Chart(document.getElementById('modeChart'), {
+      type: 'bar',
+      data: {
+        labels: modes.map(d => d.ship_mode),
+        datasets: [{ label: 'On-Time %', data: modes.map(d => d.on_time), backgroundColor: '#10b981' }]
+      },
+      options: { scales: { y: { min: 0, max: 100 } } }
+    });
+  </script>
+</body>
+</html>
